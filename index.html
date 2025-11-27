@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Green Charge</title>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background: #0a0f0a;
+        font-family: Arial, sans-serif;
+        overflow: hidden;
+        color: white;
+    }
+    #header {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+#logo {
+    width: 45px;
+    height: 45px;
+    border-radius: 6px;
+    box-shadow: 0 0 12px #00ff66;
+}
+
+#game-title {
+    font-size: 32px;
+    font-weight: bold;
+    color: #00ff66;
+    text-shadow: 0 0 10px #00ff66;
+    margin: 0;
+    padding: 0;
+}
+
+
+    #battery-container {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        width: 200px;
+        height: 40px;
+        border: 3px solid #00ff66;
+        border-radius: 6px;
+    }
+
+    #battery-level {
+        height: 100%;
+        width: 100%;
+        background: #00ff66;
+        transition: width 0.2s linear;
+    }
+
+    #score {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        font-size: 22px;
+    }
+
+    .orb {
+        position: absolute;
+        width: 35px;
+        height: 35px;
+        background: #00ff66;
+        border-radius: 50%;
+        box-shadow: 0 0 15px #00ff66;
+        cursor: pointer;
+        animation: pulse 1s infinite alternate;
+    }
+
+    @keyframes pulse {
+        from { transform: scale(1); }
+        to { transform: scale(1.15); }
+    }
+
+    #game-over {
+        position: absolute;
+        top: 40%;
+        width: 100%;
+        text-align: center;
+        font-size: 40px;
+        display: none;
+    }
+</style>
+</head>
+<body>
+    <div id="header">
+    <img src="symbiotic.png" id="logo" alt="Symbiotic Logo">
+    <h1 id="game-title">GREEN CHARGE</h1>
+</div>
+
+
+<div id="battery-container">
+    <div id="battery-level"></div>
+</div>
+
+<div id="score">Score: 0</div>
+
+<div id="game-over">Game Over</div>
+
+<script>
+let battery = 100;
+let score = 0;
+let speed = 1500; // orb speed increases as you click
+
+const batteryLevel = document.getElementById('battery-level');
+const scoreDisplay = document.getElementById('score');
+const gameOverText = document.getElementById('game-over');
+
+function spawnOrb() {
+    if (battery <= 0) return;
+
+    const orb = document.createElement('div');
+    orb.className = 'orb';
+
+    const x = Math.random() * (window.innerWidth - 50);
+    const y = Math.random() * (window.innerHeight - 50);
+
+    orb.style.left = x + 'px';
+    orb.style.top = y + 'px';
+
+    document.body.appendChild(orb);
+
+    orb.onclick = () => {
+        score++;
+        battery += 8;
+        if (battery > 100) battery = 100;
+
+        scoreDisplay.textContent = 'Score: ' + score;
+
+        orb.remove();
+        speed = Math.max(400, speed - 40); // game gets harder
+    };
+
+    setTimeout(() => orb.remove(), 4000);
+}
+
+setInterval(() => {
+    battery -= 1.2;
+    if (battery < 0) {
+        battery = 0;
+        batteryLevel.style.width = '0%';
+        gameOver();
+    } else {
+        batteryLevel.style.width = battery + '%';
+    }
+}, 200);
+
+setInterval(spawnOrb, speed);
+
+function gameOver() {
+    gameOverText.style.display = 'block';
+    document.querySelectorAll('.orb').forEach(o => o.remove());
+}
+</script>
+
+</body>
+</html>
